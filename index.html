@@ -670,6 +670,49 @@
             from { opacity: 0; transform: translateY(-4px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        /* ===== الوضع الفاتح ===== */
+        html[data-mode="light"] {
+            --glass-bg: rgba(255, 255, 255, 0.82);
+            --glass-border: rgba(15, 23, 42, 0.14);
+            --input-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+        }
+        html[data-mode="light"] .app-shell { box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.18); }
+        html[data-mode="light"] .app-badge { background: rgba(15, 23, 42, 0.06); border-color: rgba(15, 23, 42, 0.12); color: #334155; }
+        html[data-mode="light"] .app-header h1 { background: linear-gradient(to left, #0f172a, #475569); -webkit-background-clip: text; background-clip: text; }
+        html[data-mode="light"] .provider-icons-nav { background: rgba(255, 255, 255, 0.9); }
+        html[data-mode="light"] .icon-tab-btn { background: rgba(15, 23, 42, 0.04); }
+        html[data-mode="light"] .icon-tab-btn.active { background: rgba(15, 23, 42, 0.1); }
+        html[data-mode="light"] .seg-btn.active { background: rgba(15, 23, 42, 0.1); color: #0f172a; }
+        html[data-mode="light"] .field-label { color: #334155; }
+        html[data-mode="light"] .modern-input { color: #0f172a; }
+        html[data-mode="light"] .modern-input::placeholder { color: #94a3b8; }
+        html[data-mode="light"] .modern-input:focus { background: #ffffff; box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06); }
+        html[data-mode="light"] .pill-btn.active { background: rgba(15, 23, 42, 0.1); color: #0f172a; border-color: rgba(15, 23, 42, 0.25); }
+        html[data-mode="light"] .fx-row { color: #92400e; }
+        html[data-mode="light"] .fx-input { background: #ffffff; color: #92400e; }
+        html[data-mode="light"] .fx-result { color: #b45309; }
+        html[data-mode="light"] .summary-card { background: rgba(255, 255, 255, 0.9); }
+        html[data-mode="light"] .summary-desc { color: #0f172a; }
+        html[data-mode="light"] .status-dot { background: rgba(15, 23, 42, 0.06); }
+        html[data-mode="light"] .bank-card { background: rgba(15, 23, 42, 0.04) !important; }
+        html[data-mode="light"] .bank-card h3 { color: #0f172a !important; }
+        html[data-mode="light"] .bank-card p { color: #334155; }
+        html[data-mode="light"] .aib-sub-btn { background: rgba(15, 23, 42, 0.06); border-color: rgba(15, 23, 42, 0.16); color: #0f172a; }
+        html[data-mode="light"] .aib-sub-btn:hover { background: rgba(15, 23, 42, 0.12); }
+        html[data-mode="light"] .sec-btn { background: rgba(15, 23, 42, 0.05); color: #334155; }
+        html[data-mode="light"] .sec-btn:hover { background: rgba(15, 23, 42, 0.1); }
+        html[data-mode="light"] .saved-card { background: rgba(255, 255, 255, 0.85); }
+        html[data-mode="light"] .saved-card:hover { border-color: rgba(15, 23, 42, 0.3); }
+        html[data-mode="light"] .saved-name { color: #0f172a; }
+        html[data-mode="light"] .theme-btn { background: rgba(15, 23, 42, 0.07); }
+        html[data-mode="light"] .theme-panel { background: rgba(255, 255, 255, 0.97); }
+        html[data-mode="light"] .swatch.active { border-color: #0f172a; }
+        html[data-mode="light"] .swatch-auto { color: #334155; background: rgba(15, 23, 42, 0.08); }
+        .copy-mini { background: rgba(255,255,255,0.08); color: var(--text-muted); border: none; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; flex-shrink: 0; }
+        html[data-mode="light"] .copy-mini { background: rgba(15,23,42,0.08); }
     </style>
 </head>
 <body>
@@ -685,6 +728,8 @@
     </div>
 
     <div class="theme-panel hidden" id="themePanel">
+        <h4 class="theme-title">الوضع</h4>
+        <div class="swatch-row" id="modeRow"></div>
         <h4 class="theme-title">لون التمييز</h4>
         <div class="swatch-row" id="accentRow"></div>
         <h4 class="theme-title">لون الخلفية</h4>
@@ -745,7 +790,7 @@
                 <input type="text" id="nameInput" class="modern-input" placeholder="مثال: أحمد، محل الخضار" style="direction: rtl; text-align: right;" autocomplete="off">
             </div>
 
-            <div class="field-box">
+            <div class="field-box" id="amountBox">
                 <div class="field-label">
                     <span>المبلغ المراد تحويله</span>
                 </div>
@@ -765,7 +810,7 @@
                 </div>
             </div>
 
-            <div class="field-box">
+            <div class="field-box" id="pinBox">
                 <div class="field-label">
                     <span>الرقم السري للمحفظة (PIN)</span>
                 </div>
@@ -796,12 +841,12 @@
                 <span>⭐</span> حفظ المستلم
             </button>
             <button type="button" class="sec-btn" onclick="copySilentCode()">
-                <span>📋</span> نسخ الكود
+                <span>📋</span> <span id="copyBtnLabel">نسخ الكود</span>
             </button>
         </div>
 
-        <div class="saved-box">
-            <h4 class="saved-title">جهات الدفع المحفوظة</h4>
+        <div class="saved-box" id="savedBox">
+            <h4 class="saved-title" id="savedTitle">جهات الدفع المحفوظة</h4>
             <div class="saved-grid" id="savedList"></div>
         </div>
 
@@ -857,7 +902,7 @@
             pkg: 'com.pcnc.bop',
             title: '🏦 بنك فلسطين',
             dial: true,
-            desc: 'ادفع بسرعة عبر الرمز *267# بدون إنترنت (الرقم السري ثم رقم الجوال والمبلغ)، أو افتح تطبيق بنك فلسطين من الزر أدناه.',
+            desc: 'الزر الرئيسي يطلب الرمز *267# فقط. رقم الجوال والاسم هنا للحفظ والنسخ فقط. أو افتح تطبيق بنك فلسطين من الزر أدناه.',
             tint: '225, 29, 72', titleColor: '#fda4af',
             cta: 'دفع سريع عبر بنك فلسطين',
             links: [
@@ -930,6 +975,12 @@
         document.getElementById('walletFields').classList.toggle('hidden', !showFields);
         document.getElementById('secActions').classList.toggle('hidden', !showFields);
         document.getElementById('bankSection').classList.toggle('hidden', isWallet);
+        document.getElementById('pinBox').classList.toggle('hidden', provider !== 'jawwal');
+        document.getElementById('amountBox').classList.toggle('hidden', provider === 'bop');
+        document.getElementById('savedBox').classList.toggle('hidden', !showFields);
+        document.getElementById('copyBtnLabel').textContent = provider === 'bop' ? 'نسخ الرقم' : 'نسخ الكود';
+        document.getElementById('savedTitle').textContent = 'جهات الدفع المحفوظة — ' + providerAssets[provider].label;
+        renderSaved();
         if (bank) renderBankCard(bank);
 
         const ctaLabel = document.getElementById('ctaLabel');
@@ -1035,10 +1086,10 @@
             const amount = getAmountInShekels();
             const pin = document.getElementById('pinInput').value.trim();
 
-            const typeName = state.provider === 'bop' ? 'دفع سريع' : (state.subType === 'friend' ? 'تحويل لصديق' : 'دفع لتاجر');
-            const amtLabel = amount !== '' ? ` • ${amount} ₪` : '';
-            const recLabel = recipient !== '' ? ` إلى ${recipient}` : '';
-            summary = `${typeName}${recLabel}${amtLabel}`;
+            const typeName = state.provider === 'bop' ? 'بنك فلسطين' : (state.subType === 'friend' ? 'تحويل لصديق' : 'دفع لتاجر');
+            const amtLabel = (state.provider !== 'bop' && amount !== '') ? ` • ${amount} ₪` : '';
+            const recLabel = (state.provider !== 'bop' && recipient !== '') ? ` إلى ${recipient}` : '';
+            summary = state.provider === 'bop' ? 'بنك فلسطين: ‎*267#' : `${typeName}${recLabel}${amtLabel}`;
 
             if (state.provider === 'jawwal') {
                 const codeType = state.subType === 'friend' ? '1' : '2';
@@ -1050,19 +1101,10 @@
                 const codeType = state.subType === 'friend' ? '1*1' : '2';
                 const parts = ['*370', codeType, recipient];
                 if (amount !== '') parts.push(amount);
-                if (pin !== '') parts.push(pin);
                 rawCopy = parts.join('*') + '#';
             } else if (state.provider === 'bop') {
-                // الصيغة: *267*الرقم_السري*5*رقم_الجوال*المبلغ#
-                const parts = ['*267'];
-                if (pin !== '') {
-                    parts.push(pin, '5');
-                    if (recipient !== '') {
-                        parts.push(recipient);
-                        if (amount !== '') parts.push(amount);
-                    }
-                }
-                rawCopy = parts.join('*') + '#';
+                // الكود فقط بدون مبلغ ولا رقم؛ رقم الجوال يُحفظ للنسخ فقط
+                rawCopy = '*267#';
             }
             actionHref = 'tel:' + rawCopy.replace(/#/g, '%23');
         }
@@ -1079,18 +1121,39 @@
         setTimeout(() => toast.classList.remove('show'), 2500);
     }
 
-    function copySilentCode() {
+    function copyText(txt) {
         if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(state.silentAction).then(() => showToast('تم النسخ في الحافظة بنجاح'));
+            navigator.clipboard.writeText(txt).then(() => showToast('تم النسخ في الحافظة بنجاح'), () => legacyCopy(txt));
         } else {
+            legacyCopy(txt);
+        }
+    }
+
+    function legacyCopy(txt) {
+        {
             const ta = document.createElement('textarea');
-            ta.value = state.silentAction;
+            ta.value = txt;
             document.body.appendChild(ta);
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
             showToast('تم النسخ في الحافظة بنجاح');
         }
+    }
+
+    function copySilentCode() {
+        if (state.provider === 'bop') {
+            const num = document.getElementById('recipientInput').value.trim();
+            if (!num) { showToast('أدخل رقم الجوال أولاً'); return; }
+            copyText(num);
+            return;
+        }
+        copyText(state.silentAction);
+    }
+
+    function copySavedNumber(id) {
+        const item = getSaved().find(i => i.id === id);
+        if (item) copyText(item.recipient);
     }
 
     function getSaved() {
@@ -1114,7 +1177,7 @@
             return;
         }
 
-        const amount = document.getElementById('amountInput').value.trim();
+        const amount = state.provider === 'bop' ? '' : document.getElementById('amountInput').value.trim();
         const items = getSaved();
         items.unshift({
             id: Date.now(),
@@ -1154,14 +1217,14 @@
 
     function renderSaved() {
         const list = document.getElementById('savedList');
-        const items = getSaved();
+        const items = getSaved().filter(i => (i.provider || 'jawwal') === state.provider);
         if (items.length === 0) {
-            list.innerHTML = '<div style="text-align:center;color:#64748b;font-size:0.8rem;padding:12px;">لا توجد جهات محفوظة حالياً</div>';
+            list.innerHTML = '<div style="text-align:center;color:#64748b;font-size:0.8rem;padding:12px;">لا توجد جهات محفوظة لهذه الأيقونة</div>';
             return;
         }
         list.innerHTML = items.map(item => {
             const asset = providerAssets[item.provider] || providerAssets.jawwal;
-            const tBadge = item.subType === 'friend' ? 'صديق' : 'تاجر';
+            const tBadge = item.provider === 'bop' ? 'للنسخ' : (item.subType === 'friend' ? 'صديق' : 'تاجر');
             const amt = item.amount ? ` • ${item.amount} ${item.currency === 'USD' ? '$' : '₪'}` : '';
             return `
                 <div class="saved-card">
@@ -1172,6 +1235,7 @@
                             <div class="saved-sub">${tBadge} • ${item.recipient}${amt}</div>
                         </div>
                     </div>
+                    ${item.provider === 'bop' ? `<button type="button" class="copy-mini" onclick="copySavedNumber(${item.id})" title="نسخ الرقم">📋</button>` : ''}
                     <button type="button" class="del-icon" onclick="deleteSaved(${item.id})" title="حذف">✕</button>
                 </div>
             `;
@@ -1190,8 +1254,8 @@
     };
 
     function loadTheme() {
-        try { return Object.assign({ accent: null, bg: 'navy' }, JSON.parse(localStorage.getItem('modern_pay_theme_v1')) || {}); }
-        catch (e) { return { accent: null, bg: 'navy' }; }
+        try { return Object.assign({ accent: null, bg: 'navy', mode: 'dark' }, JSON.parse(localStorage.getItem('modern_pay_theme_v1')) || {}); }
+        catch (e) { return { accent: null, bg: 'navy', mode: 'dark' }; }
     }
     let theme = loadTheme();
 
@@ -1213,24 +1277,33 @@
         document.documentElement.style.setProperty('--active-glow', glow);
     }
 
+    const lightBg = 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f1f5f9 100%)';
+
     function applyTheme() {
+        const light = theme.mode === 'light';
+        document.documentElement.setAttribute('data-mode', light ? 'light' : 'dark');
         const bg = bgPresets[theme.bg] || bgPresets.navy;
-        document.documentElement.style.setProperty('--bg-gradient', bg.grad);
+        document.documentElement.style.setProperty('--bg-gradient', light ? lightBg : bg.grad);
         applyAccent();
         renderThemePanel();
     }
 
     function renderThemePanel() {
+        document.getElementById('modeRow').innerHTML =
+            '<button type="button" class="swatch swatch-auto' + (theme.mode !== 'light' ? ' active' : '') + '" onclick="setMode(\'dark\')">🌙 داكن</button>' +
+            '<button type="button" class="swatch swatch-auto' + (theme.mode === 'light' ? ' active' : '') + '" onclick="setMode(\'light\')">☀️ فاتح</button>';
         const accentRow = document.getElementById('accentRow');
         accentRow.innerHTML = '<button type="button" class="swatch swatch-auto' + (theme.accent ? '' : ' active') + '" onclick="setAccent(null)">تلقائي</button>' +
             accentPalette.map(c => '<button type="button" class="swatch' + (theme.accent === c ? ' active' : '') + '" style="background:' + c + '" onclick="setAccent(\'' + c + '\')"></button>').join('') +
             '<input type="color" class="color-custom" value="' + (theme.accent || '#84cc16') + '" onchange="setAccent(this.value)" title="لون مخصص">';
+        document.getElementById('bgRow').style.opacity = theme.mode === 'light' ? '0.35' : '1';
         document.getElementById('bgRow').innerHTML = Object.keys(bgPresets).map(k =>
             '<button type="button" class="swatch' + (theme.bg === k ? ' active' : '') + '" style="background:' + bgPresets[k].dot + ';border-color:' + (theme.bg === k ? '#fff' : 'rgba(255,255,255,0.25)') + '" title="' + bgPresets[k].name + '" onclick="setBg(\'' + k + '\')"></button>'
         ).join('');
     }
 
     function setAccent(c) { theme.accent = c; saveTheme(); applyTheme(); }
+    function setMode(m) { theme.mode = m; saveTheme(); applyTheme(); }
     function setBg(k) { theme.bg = k; saveTheme(); applyTheme(); }
     function toggleThemePanel() { document.getElementById('themePanel').classList.toggle('hidden'); }
 
