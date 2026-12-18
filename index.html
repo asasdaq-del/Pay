@@ -845,6 +845,11 @@
             </button>
         </div>
 
+        <div class="bank-card" id="walletAppBox" style="margin-top:14px;">
+            <h3 id="walletAppTitle"></h3>
+            <div class="aib-links" id="walletAppLinks"></div>
+        </div>
+
         <div class="saved-box" id="savedBox">
             <h4 class="saved-title" id="savedTitle">جهات الدفع المحفوظة</h4>
             <div class="saved-grid" id="savedList"></div>
@@ -945,6 +950,23 @@
         }
     };
 
+    // تطبيقات المحافظ الرسمية (جوال باي / بال باي)
+    const walletApps = {
+        jawwal: { pkg: 'ps.Jawwal.JawwalPayNewPlus', scheme: 'jawwalpay', title: '📲 تطبيق جوال باي', open: 'فتح تطبيق جوال باي' },
+        palpay: { pkg: 'com.pcnc.wallet', scheme: 'palpay', title: '📲 تطبيق بال باي (محفظتي)', open: 'فتح تطبيق بال باي' }
+    };
+
+    function renderWalletApp(provider) {
+        const w = walletApps[provider];
+        const box = document.getElementById('walletAppBox');
+        box.classList.toggle('hidden', !w);
+        if (!w) return;
+        document.getElementById('walletAppTitle').textContent = w.title;
+        document.getElementById('walletAppLinks').innerHTML =
+            '<a href="' + buildAppIntent(w.pkg, w.scheme) + '" class="aib-sub-btn">📱 ' + w.open + '</a>' +
+            '<a href="https://play.google.com/store/apps/details?id=' + w.pkg + '" target="_blank" rel="noopener" class="aib-sub-btn">📲 متجر Google Play</a>';
+    }
+
     // رابط Android Intent: يشغّل التطبيق مباشرة، وإن لم يوجد يفتح صفحته في المتجر
     function buildAppIntent(pkg, scheme) {
         return 'intent://launch#Intent;scheme=' + scheme + ';package=' + pkg + ';action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3D' + pkg + ';end';
@@ -981,6 +1003,7 @@
         document.getElementById('copyBtnLabel').textContent = provider === 'bop' ? 'نسخ الرقم' : 'نسخ الكود';
         document.getElementById('savedTitle').textContent = 'جهات الدفع المحفوظة — ' + providerAssets[provider].label;
         renderSaved();
+        renderWalletApp(provider);
         if (bank) renderBankCard(bank);
 
         const ctaLabel = document.getElementById('ctaLabel');
@@ -1243,19 +1266,35 @@
     }
 
     // ===== التحكم بالألوان =====
-    const accentPalette = ['#84cc16', '#9333ea', '#e11d48', '#ea580c', '#0284c7', '#16a34a', '#eab308', '#ec4899', '#14b8a6', '#f43f5e'];
+    const accentPalette = ['#84cc16', '#9333ea', '#e11d48', '#ea580c', '#0284c7', '#16a34a', '#eab308', '#ec4899', '#14b8a6', '#f43f5e', '#38bdf8', '#a3e635', '#fb923c', '#f472b6', '#facc15', '#2dd4bf', '#818cf8', '#ffffff'];
     const bgPresets = {
         navy:   { name: 'كحلي',   grad: 'linear-gradient(135deg, #090d16 0%, #111827 50%, #0f172a 100%)', dot: '#111827' },
         black:  { name: 'أسود',   grad: 'linear-gradient(135deg, #000000 0%, #0a0a0a 55%, #141414 100%)', dot: '#0a0a0a' },
         purple: { name: 'بنفسجي', grad: 'linear-gradient(135deg, #1e1033 0%, #2e1065 50%, #1e1b4b 100%)', dot: '#2e1065' },
         green:  { name: 'أخضر',   grad: 'linear-gradient(135deg, #052e16 0%, #064e3b 50%, #022c22 100%)', dot: '#064e3b' },
         blue:   { name: 'أزرق',   grad: 'linear-gradient(135deg, #082f49 0%, #0c4a6e 50%, #172554 100%)', dot: '#0c4a6e' },
-        wine:   { name: 'عنابي',  grad: 'linear-gradient(135deg, #2d0a14 0%, #4c0519 50%, #1f0a12 100%)', dot: '#4c0519' }
+        wine:   { name: 'عنابي',  grad: 'linear-gradient(135deg, #2d0a14 0%, #4c0519 50%, #1f0a12 100%)', dot: '#4c0519' },
+        // ألوان أفتح وأكثر حيوية
+        ocean:  { name: 'محيط',   grad: 'linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%)', dot: '#0ea5e9' },
+        sunset: { name: 'غروب',   grad: 'linear-gradient(135deg, #f97316 0%, #db2777 100%)', dot: '#f97316' },
+        forest: { name: 'غابة',   grad: 'linear-gradient(135deg, #22c55e 0%, #0d9488 100%)', dot: '#22c55e' },
+        grape:  { name: 'عنب',    grad: 'linear-gradient(135deg, #a855f7 0%, #ec4899 100%)', dot: '#a855f7' },
+        gold:   { name: 'ذهبي',   grad: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 100%)', dot: '#f59e0b' },
+        mint:   { name: 'نعناع',  grad: 'linear-gradient(135deg, #14b8a6 0%, #3b82f6 100%)', dot: '#14b8a6' },
+        rose:   { name: 'وردي',   grad: 'linear-gradient(135deg, #f43f5e 0%, #fb923c 100%)', dot: '#f43f5e' },
+        steel:  { name: 'رمادي',  grad: 'linear-gradient(135deg, #475569 0%, #94a3b8 100%)', dot: '#64748b' }
     };
 
+    function darken(hex, f) {
+        const h = hex.replace('#', '');
+        const c = [0, 2, 4].map(i => Math.round(parseInt(h.substr(i, 2), 16) * f).toString(16).padStart(2, '0'));
+        return '#' + c.join('');
+    }
+    function customGrad(c) { return 'linear-gradient(135deg, ' + c + ' 0%, ' + darken(c, 0.45) + ' 100%)'; }
+
     function loadTheme() {
-        try { return Object.assign({ accent: null, bg: 'navy', mode: 'dark' }, JSON.parse(localStorage.getItem('modern_pay_theme_v1')) || {}); }
-        catch (e) { return { accent: null, bg: 'navy', mode: 'dark' }; }
+        try { return Object.assign({ accent: null, bg: 'navy', bgCustom: '#1d4ed8', mode: 'dark' }, JSON.parse(localStorage.getItem('modern_pay_theme_v1')) || {}); }
+        catch (e) { return { accent: null, bg: 'navy', bgCustom: '#1d4ed8', mode: 'dark' }; }
     }
     let theme = loadTheme();
 
@@ -1283,7 +1322,8 @@
         const light = theme.mode === 'light';
         document.documentElement.setAttribute('data-mode', light ? 'light' : 'dark');
         const bg = bgPresets[theme.bg] || bgPresets.navy;
-        document.documentElement.style.setProperty('--bg-gradient', light ? lightBg : bg.grad);
+        const grad = theme.bg === 'custom' ? customGrad(theme.bgCustom) : bg.grad;
+        document.documentElement.style.setProperty('--bg-gradient', light ? lightBg : grad);
         applyAccent();
         renderThemePanel();
     }
@@ -1298,12 +1338,14 @@
             '<input type="color" class="color-custom" value="' + (theme.accent || '#84cc16') + '" onchange="setAccent(this.value)" title="لون مخصص">';
         document.getElementById('bgRow').style.opacity = theme.mode === 'light' ? '0.35' : '1';
         document.getElementById('bgRow').innerHTML = Object.keys(bgPresets).map(k =>
-            '<button type="button" class="swatch' + (theme.bg === k ? ' active' : '') + '" style="background:' + bgPresets[k].dot + ';border-color:' + (theme.bg === k ? '#fff' : 'rgba(255,255,255,0.25)') + '" title="' + bgPresets[k].name + '" onclick="setBg(\'' + k + '\')"></button>'
-        ).join('');
+            '<button type="button" class="swatch' + (theme.bg === k ? ' active' : '') + '" style="background:' + bgPresets[k].grad + ';border-color:' + (theme.bg === k ? '#fff' : 'rgba(255,255,255,0.25)') + '" title="' + bgPresets[k].name + '" onclick="setBg(\'' + k + '\')"></button>'
+        ).join('').replace(/style="background:(#[0-9a-f]{6})/g, (m, c) => m) +
+            '<input type="color" class="color-custom" value="' + theme.bgCustom + '" onchange="setBgCustom(this.value)" title="لون خلفية مخصص">';
     }
 
     function setAccent(c) { theme.accent = c; saveTheme(); applyTheme(); }
     function setMode(m) { theme.mode = m; saveTheme(); applyTheme(); }
+    function setBgCustom(c) { theme.bg = 'custom'; theme.bgCustom = c; saveTheme(); applyTheme(); }
     function setBg(k) { theme.bg = k; saveTheme(); applyTheme(); }
     function toggleThemePanel() { document.getElementById('themePanel').classList.toggle('hidden'); }
 
