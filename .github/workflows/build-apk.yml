@@ -92,7 +92,7 @@ jobs:
           import sys
           p = sys.argv[1]
           s = open(p, encoding="utf-8").read()
-          pkgs = ["com.pcnc.bop", "com.pcnc.aib", "com.icsfs.pibank", "com.pcnc.mbs.cab"]
+          pkgs = ["com.pcnc.bop", "com.pcnc.aib", "com.icsfs.pibank", "com.pcnc.mbs.cab", "ps.Jawwal.JawwalPayNewPlus", "com.pcnc.wallet"]
           q = "    <queries>\n" + "".join('        <package android:name="%s" />\n' % x for x in pkgs) + "    </queries>\n\n"
           if "<queries>" not in s:
               s = s.replace("<application", q + "    <application", 1)
@@ -110,6 +110,35 @@ jobs:
           mkdir -p "$DIR"
           cp native/MainActivity.java native/AppOpener.java "$DIR/"
           python3 native/patch_manifest.py android/app/src/main/AndroidManifest.xml
+
+      - name: Set app icon
+        continue-on-error: true
+        run: |
+          python3 -m pip install --break-system-packages pillow || python3 -m pip install pillow || true
+          python3 - <<'EOF_ICON'
+          import os, shutil
+          from PIL import Image, ImageDraw
+          if not os.path.exists("icon.png"):
+              print("icon.png not found, keeping default icon")
+              raise SystemExit
+          src = Image.open("icon.png").convert("RGBA")
+          res = "android/app/src/main/res"
+          shutil.rmtree(res + "/mipmap-anydpi-v26", ignore_errors=True)
+          sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+          for d, px in sizes.items():
+              out = res + "/mipmap-" + d
+              os.makedirs(out, exist_ok=True)
+              img = src.resize((px, px), Image.LANCZOS)
+              img.save(out + "/ic_launcher.png")
+              img.save(out + "/ic_launcher_foreground.png")
+              mask = Image.new("L", (px * 4, px * 4), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, px * 4 - 1, px * 4 - 1), fill=255)
+              mask = mask.resize((px, px), Image.LANCZOS)
+              rnd = img.copy()
+              rnd.putalpha(Image.composite(img.getchannel("A"), Image.new("L", (px, px), 0), mask))
+              rnd.save(out + "/ic_launcher_round.png")
+          print("icons written")
+          EOF_ICON
 
       - run: npx cap sync android
 
